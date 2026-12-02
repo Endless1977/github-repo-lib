@@ -283,7 +283,11 @@ const pathOf = r => webUrl(r).replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'
 const gitUrl = r => { const u = srcOf(r)==='fdroid' ? r.sc : webUrl(r); return u && /^https?:\/\/[^/]+\/[^/]+\/[^/]+/.test(u) && !/f-droid\.org/.test(u) ? u.replace(/\/$/,'').replace(/(\.git)?$/,'.git') : ''; };
 const releasesUrl = r => ({github:`https://github.com/${r.f}/releases`, gitlab:r.u+'/-/releases', codeberg:r.u+'/releases'})[srcOf(r)] || '';
 
+const DEFAULTS = {n:'', f:'', d:'', t:[], o:'', c:'2000-01-01', p:'2000-01-01', s:0, h:'', li:'', a:false, g:false};
 function enrich(r){
+ for (const [k,v] of Object.entries(DEFAULTS)) if (r[k]===undefined || r[k]===null) r[k] = Array.isArray(v) ? [] : v;
+ if (!Array.isArray(r.t)) r.t = [];
+ if (!r.n) r.n = (r.f||'').split(/[/:]/).pop() || '?';
  const txt = (r.n.replace(/[-_]/g,' ')+' '+r.d+' '+r.t.join(' ')).toLowerCase();
  const tt = ' '+r.t.join(' ')+' '+r.d.toLowerCase()+' ';
  r._txt = (r.f+' '+r.d+' '+r.t.join(' ')).toLowerCase();
@@ -562,10 +566,16 @@ const REPO = 'Endless1977/github-repo-lib';
 const OWNER = 'Endless1977';
 const LS_KEY = 'repolib-extra-v1';
 let QRY = {game:[], app:[], own:['user:'+OWNER]}, OVR = {};
-let TOKEN = '';
+const TOK_KEY = 'repolib-token-v1';
+let TOKEN = (()=>{ try { return localStorage.getItem(TOK_KEY) || ''; } catch(_) { return ''; } })();
+function keepToken(){
+ TOKEN = document.getElementById('tok').value.trim();
+ const keep = document.getElementById('tokKeep')?.checked;
+ try { if (keep && TOKEN) localStorage.setItem(TOK_KEY, TOKEN); else localStorage.removeItem(TOK_KEY); } catch(_) {}
+}
 const GAME_RX = /\b(game|games|spel|spellen|multiplayer|shooter|rpg|racing|race|arcade|platformer|puzzle|roguelike|beat.?em.?up|adventure|avontuur|dogfight|level|levels|boss|bazen)\b/i;
 const RAWKEYS = ['k','src','n','f','u','b','d','t','l','s','c','p','h','g','a','li','o','m','i','nw','ic','fd','sc'];
-const raw = r => { const o={}; for (const k of RAWKEYS) if (r[k]!==undefined && r[k]!=='' && !(Array.isArray(r[k])&&!r[k].length&&k==='i')) o[k]=r[k]; return o; };
+const raw = r => { const o={}; for (const k of RAWKEYS) if (r[k]!==undefined && r[k]!==null && !(k==='i'&&Array.isArray(r[k])&&!r[k].length)) o[k]=r[k]; return o; };
 const today = () => new Date().toISOString().slice(0,10);
 const dayOffset = n => new Date(Date.now()-n*864e5).toISOString().slice(0,10);
 const subst = q => q.replace('{30d}', dayOffset(30)).replace('{1y}', dayOffset(365));
@@ -610,14 +620,15 @@ function openScan(){
   <div class="links"><button class="btn" data-pre="topic:${S.tab==='game'?'game':'self-hosted'} created:>${dayOffset(30)} stars:>3">+ Nieuw deze maand</button><button class="btn" data-pre="topic:multiplayer topic:html5 stars:>10">+ HTML5 multiplayer</button></div>
   <label for="tok" style="font-weight:600">GitHub-token (optioneel)</label>
   <input id="tok" type="password" autocomplete="off" placeholder="github_pat_… of ghp_…" style="background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:9px 12px" value="${esc(TOKEN)}">
-  <p class="note">Zonder token staat GitHub 10 zoekopdrachten per minuut toe. Met een token mag het vaker, en kun je de resultaten ook <b>blijvend in je repo opslaan</b> (het token heeft dan schrijfrechten op <code>${REPO}</code> nodig: <i>Contents: Read and write</i>). Het token blijft alleen in dit tabblad. Nieuwe resultaten worden meteen in deze browser bewaard, ook zonder token.</p>
+  <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="tokKeep" ${(()=>{try{return localStorage.getItem(TOK_KEY)?'checked':''}catch(_){return ''}})()}> Token onthouden in deze browser</label>
+  <p class="note">Zonder token staat GitHub 10 zoekopdrachten per minuut toe. Met een token mag het vaker, en kun je de resultaten ook <b>blijvend in je repo opslaan</b> (het token heeft dan schrijfrechten op <code>${REPO}</code> nodig: <i>Contents: Read and write</i>). Zonder vinkje blijft het token alleen in dit tabblad. Met vinkje bewaart deze browser het, zodat je het niet steeds opnieuw hoeft in te vullen; zet het vinkje uit om het te wissen. Nieuwe resultaten worden meteen in deze browser bewaard, ook zonder token.</p>
   <div class="links"><button class="btn pri" id="go">Start scan</button><button class="btn" id="save" ${pending||Object.keys(lsRead()).length?'':'hidden'}>Opslaan in repo</button></div>
   <div class="log" id="log"></div>
  </div></div></div>`;
 }
 async function runScan(){
  const qs = document.getElementById('liveQ').value.split('\n').map(s=>s.trim()).filter(Boolean);
- TOKEN = document.getElementById('tok').value.trim();
+ keepToken();
  const log = document.getElementById('log'); const go = document.getElementById('go'); go.disabled = true;
  const addedBy = {game:0, app:0};
  log.textContent = '';
@@ -644,7 +655,7 @@ async function runScan(){
 }
 function b64(str){ const b = new TextEncoder().encode(str); let bin=''; for (let i=0;i<b.length;i+=0x8000) bin += String.fromCharCode.apply(null, b.subarray(i,i+0x8000)); return btoa(bin); }
 async function saveToRepo(){
- TOKEN = document.getElementById('tok').value.trim();
+ keepToken();
  const log = document.getElementById('log'), btn = document.getElementById('save');
  if (!TOKEN) { log.textContent += '\n\nVoor opslaan in de repo is een token nodig met schrijfrechten (Contents: Read and write) op '+REPO+'.'; document.getElementById('tok').focus(); return; }
  btn.disabled = true; log.textContent += '\n\nOpslaan in repo … ';
@@ -687,6 +698,7 @@ document.addEventListener('click', e=>{
  if (t.id==='ftoggle') { document.getElementById('side').classList.toggle('closed'); return; }
  if (t.id==='scanBtn') { openScan(); return; }
  if (t.id==='go') { runScan(); return; }
+ if (t.id==='tokKeep') { keepToken(); return; }
  if (t.dataset.pre) { const ta=document.getElementById('liveQ'); ta.value = (ta.value.trim()+'\n'+t.dataset.pre).trim(); return; }
  if (t.id==='close' || t.id==='ovbg') { closeOv(); return; }
  if (t.classList.contains('copy')) { const txt=t.parentElement.firstChild.textContent; const ok=()=>{t.textContent='Gekopieerd';setTimeout(()=>t.textContent='Kopieer',1500)}; try{navigator.clipboard.writeText(txt).then(ok,()=>selectPre(t.parentElement))}catch(_){selectPre(t.parentElement)} return; }
@@ -718,7 +730,7 @@ async function boot(){
   else if ((rec.p||'') > (old.p||'') || rec.s !== old.s) { Object.assign(old, rec, {i: old.i||rec.i, ic: old.ic||rec.ic}); ls[f]=rec; }
  }
  lsWrite(ls); pending = Object.keys(ls).length;
- DATA.forEach(enrich);
+ DATA = DATA.filter(r => { try { enrich(r); return !!r.f; } catch(e) { console.warn('Record overgeslagen', r && r.f, e); return false; } });
  renderAll();
 }
 boot();

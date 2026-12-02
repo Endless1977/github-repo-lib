@@ -342,7 +342,10 @@ def main():
             if found: r['i'] = found
             elif r.get('m'): r.pop('i', None)
             r['ic'] = str(TODAY)
-    for r in data: r.pop('_gid', None)
+    for r in data:
+        r.pop('_gid', None)
+        for k, v in (('d', ''), ('o', ''), ('t', []), ('h', ''), ('li', '')):
+            if r.get(k) is None: r[k] = list(v) if isinstance(v, list) else v
     data.sort(key=lambda r: -r['s'])
     per = {}
     for r in data: per[r.get('src') or 'github'] = per.get(r.get('src') or 'github', 0) + 1
