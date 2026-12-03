@@ -12,6 +12,7 @@
   "Endless1977/FighterDudes": {"k":"game","d":"Beat 'em up in Double Dragon-stijl voor 1 tot 3 spelers online","t":["beat-em-up","action","multiplayer","co-op","2d"]},
   "Endless1977/Aethari": {"k":"game","d":"Verhaalgedreven co-op sci-fi game voor 1–3 spelers: van het zaadschip en de kolonie terug naar de Aarde","t":["action","rts","shooter","multiplayer","co-op","story","2d"]},
   "Endless1977/Warpath2026": {"k":"game","d":"3D-remake van Warpath: 21st Century","t":["shooter","action","multiplayer","3d"]},
+  "Endless1977/TowerDefends": {"k":"game","d":"Alle tower defenses in één multiplayer HTML5-game: Klassiek, Element TD, Tidal TD, Gem TD en Line Wars, met helden en een Upgrade-studio","t":["tower-defense","strategy","multiplayer","co-op","2d"]},
   "Endless1977/windows-diagnostic": {"k":"app","d":"Sierra Diagnostics: leest pc-statistieken en Windows-logboeken en geeft een reparatieplan","t":["windows","utility","diagnostics"]},
   "Endless1977/HA-NUC": {"k":"app","d":"Handleiding: Home Assistant + Claude Terminal op een Intel NUC","t":["home-assistant","home-automation","guide"]},
   "Endless1977/Woning-blender": {"k":"app","d":"Woning als 3D-model in Blender vanuit 2D-plattegronden","t":["blender","3d"]},
